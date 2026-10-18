@@ -15,20 +15,18 @@ const els = {
 	mapHint: document.getElementById('map-hint'),
 };
 
-const COLOR = {
-	ok: 'rgb(0, 255, 0)',
-	danger: 'rgb(255, 0, 0)',
-	unknown: 'rgb(127, 127, 127)',
-};
+const STATE_CLASSES = ['is-ok', 'is-danger', 'is-unknown'];
 
 function setText(el, text) {
 	if (!el) return;
 	el.textContent = text;
 }
 
-function setColor(el, color) {
+/** 用 class 表示状态，颜色交给各主题的 CSS 变量决定 */
+function setState(el, state) {
 	if (!el) return;
-	el.style.background = color;
+	el.classList.remove(...STATE_CLASSES);
+	el.classList.add(`is-${state}`);
 }
 
 function showMapHint(text) {
@@ -75,21 +73,21 @@ export function buildMapUrl(longitude, latitude, map) {
  */
 export function updateStatus(helmet, ride) {
 	if (helmet === 1) {
-		setColor(els.helmetStatus, COLOR.ok);
+		setState(els.helmetStatus, 'ok');
 		setText(els.helmetText, '在线');
 	} else {
-		setColor(els.helmetStatus, COLOR.unknown);
+		setState(els.helmetStatus, 'unknown');
 		setText(els.helmetText, '离线');
 	}
 
 	if (ride === 1) {
-		setColor(els.rideStatus, COLOR.ok);
+		setState(els.rideStatus, 'ok');
 		setText(els.rideText, '安全');
 	} else if (ride === 2) {
-		setColor(els.rideStatus, COLOR.unknown);
+		setState(els.rideStatus, 'unknown');
 		setText(els.rideText, '未知');
 	} else {
-		setColor(els.rideStatus, COLOR.danger);
+		setState(els.rideStatus, 'danger');
 		setText(els.rideText, '危险');
 	}
 }

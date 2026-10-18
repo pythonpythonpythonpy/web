@@ -8,7 +8,8 @@
  * 注意：网页里只能用 WebSocket 接入 MQTT，所以要使用 EMQX 的
  *       “WebSocket over TLS/SSL 端口 8084”，地址形如 wss://xxx:8084/mqtt。
  *
- * 账号密码来自 config.json（见 README.md），不再写死在源码里。
+ * 账号密码由用户在页面上输入：密码只用于本次连接，不写入 config.json 或 localStorage；
+ * 用户名会记住在本机，方便下次登录。
  */
 
 import { rawData } from './d1.js';
@@ -17,6 +18,11 @@ import { parseDbTime } from './time.js';
 const rawDataEl = document.getElementById('raw-data');
 const statusEl = document.getElementById('mqtt-status');
 const connectBtn = document.getElementById('mqtt-connect');
+const formEl = document.getElementById('mqtt-form');
+const usernameEl = document.getElementById('mqtt-username');
+const passwordEl = document.getElementById('mqtt-password');
+const passwordToggleEl = document.getElementById('mqtt-password-toggle');
+const USERNAME_STORAGE_KEY = 'helmet-mqtt-username';
 
 // 只有带这些业务字段的消息才入库，避免把无关主题的垃圾数据写进数据库
 const RAW_FIELDS = ['status', 'longitude', 'latitude'];
@@ -36,7 +42,7 @@ let droppedWrites = 0;
 // 同一秒只入库一次：把「查库 → 写库」串行排队，避免并发时各自都查到"这一秒还没有记录"
 let lastQueuedSecond = -1;
 let insertQueue = Promise.resolve();
-let dbTimeZone = 'utc'; // created_at 的存储时区，由 main.js 通过 connect() 传入
+let dbTimeZone = 'utc'; // created_at 的存储时区，由 main.js 通过 initMqtt() 传入
 
 /* ==================== 状态提示 ==================== */
 
@@ -46,12 +52,43 @@ function setStatus(text, type) {
 	statusEl.className = 'mqtt-status' + (type ? ' ' + type : '');
 }
 
+function setAuthDisabled(disabled) {
+	for (const el of [usernameEl, passwordEl, passwordToggleEl]) {
+		if (el) el.disabled = disabled;
+	}
+}
+
+function loadSavedUsername() {
+	if (!usernameEl || usernameEl.value) return;
+	try {
+		usernameEl.value = localStorage.getItem(USERNAME_STORAGE_KEY) ?? '';
+	} catch {
+		// 隐私模式 / 禁用存储时忽略
+	}
+}
+
+function saveUsername(username) {
+	try {
+		localStorage.setItem(USERNAME_STORAGE_KEY, username);
+	} catch {
+		// 隐私模式 / 禁用存储时忽略
+	}
+}
+
+function setPasswordVisible(visible) {
+	if (!passwordEl || !passwordToggleEl) return;
+	passwordEl.type = visible ? 'text' : 'password';
+	passwordToggleEl.textContent = visible ? '隐藏' : '显示';
+	passwordToggleEl.setAttribute('aria-label', visible ? '隐藏密码' : '显示密码');
+	passwordToggleEl.setAttribute('aria-pressed', String(visible));
+}
+
 // 把英文报错翻译成好懂的中文提示
 function translateError(message) {
 	const text = String(message || '');
 
 	if (/bad username or password|not authorized|authentication/i.test(text)) {
-		return '账号或密码不正确，请检查 config.json 里 mqtt 的账号密码。';
+		return '账号或密码不正确，请检查输入的 MQTT 账号密码。';
 	}
 	if (/acl|denied|forbidden|subscribe/i.test(text)) {
 		return '账号没有订阅权限。请在 EMQX 控制台的「访问控制 → 授权(ACL)」里允许该用户订阅目标主题。';
@@ -197,10 +234,18 @@ function saveToDb(text) {
 
 /* ==================== 连接 ==================== */
 
-export function connect(mqttConfig, options = {}) {
+/** 保存基础配置并准备表单；真正的连接由用户输入账号密码后触发 */
+export function initMqtt(mqttConfig, options = {}) {
 	config = mqttConfig;
 	if (options.dbTimeZone) dbTimeZone = options.dbTimeZone;
 
+	loadSavedUsername();
+	setAuthDisabled(false);
+	if (connectBtn) connectBtn.textContent = '连接';
+	setStatus('未连接，请输入账号密码后点击连接');
+}
+
+function connect(username, password) {
 	if (typeof mqtt === 'undefined') {
 		setStatus('MQTT 库加载失败（CDN 不可用），请检查网络后刷新页面。', 'error');
 		return;
@@ -211,20 +256,28 @@ export function connect(mqttConfig, options = {}) {
 	}
 
 	closeClient();
+	setPasswordVisible(false);
 	setStatus('正在连接…');
+	setAuthDisabled(true);
 	if (connectBtn) connectBtn.disabled = true;
 
 	const clientId = 'helmet-web-' + Math.random().toString(16).slice(2, 10);
 
-	client = mqtt.connect(config.url, {
-		clientId,
-		username: config.username,
-		password: config.password,
-		clean: true,
-		keepalive: 60,
-		connectTimeout: config.connectTimeout ?? 10000,
-		reconnectPeriod: config.reconnectPeriod ?? 3000, // 断线后自动重连
-	});
+	try {
+		client = mqtt.connect(config.url, {
+			clientId,
+			username,
+			password,
+			clean: true,
+			keepalive: 60,
+			connectTimeout: config.connectTimeout ?? 10000,
+			reconnectPeriod: config.reconnectPeriod ?? 3000, // 断线后自动重连
+		});
+	} catch (err) {
+		closeClient();
+		setStatus('连接失败：' + translateError(err.message), 'error');
+		return;
+	}
 
 	// 连接成功 -> 订阅目标主题
 	client.on('connect', () => {
@@ -269,7 +322,7 @@ export function connect(mqttConfig, options = {}) {
 			setStatus('连接出错：' + err.message, 'error');
 			return;
 		}
-		// 从来没连上就报错（比如账号密码错），停下来让用户可以改配置重试
+		// 从来没连上就报错（比如账号密码错），停下来让用户可以修改后重试
 		closeClient();
 		setStatus('连接失败：' + translateError(err.message), 'error');
 	});
@@ -283,6 +336,7 @@ function closeClient() {
 		client = null;
 	}
 	hasConnected = false;
+	setAuthDisabled(false);
 	if (connectBtn) {
 		connectBtn.disabled = false;
 		connectBtn.textContent = '连接';
@@ -292,17 +346,49 @@ function closeClient() {
 // 断开
 function disconnect() {
 	closeClient();
-	setStatus('已断开连接');
+	setStatus('已断开连接，可修改账号密码后重新连接');
 }
 
 /* ==================== 绑定交互 ==================== */
 
-if (connectBtn) {
-	connectBtn.addEventListener('click', () => {
-		if (client) {
-			disconnect();
-		} else {
-			connect(config);
-		}
+if (passwordToggleEl && passwordEl) {
+	passwordToggleEl.addEventListener('click', () => {
+		setPasswordVisible(passwordEl.type === 'password');
 	});
+}
+
+function handleConnect(event) {
+	event.preventDefault();
+
+	if (client) {
+		disconnect();
+		return;
+	}
+	if (!config) {
+		setStatus('正在读取配置，请稍候再试。', 'error');
+		return;
+	}
+
+	const username = usernameEl ? usernameEl.value.trim() : '';
+	const password = passwordEl ? passwordEl.value : '';
+
+	if (!username) {
+		setStatus('请输入 MQTT 账号。', 'error');
+		usernameEl?.focus();
+		return;
+	}
+	if (!password) {
+		setStatus('请输入 MQTT 密码。', 'error');
+		passwordEl?.focus();
+		return;
+	}
+
+	saveUsername(username);
+	connect(username, password);
+}
+
+if (formEl) {
+	formEl.addEventListener('submit', handleConnect);
+} else if (connectBtn) {
+	connectBtn.addEventListener('click', handleConnect);
 }

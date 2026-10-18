@@ -6,8 +6,9 @@
  * 3. 定时读取最新一条记录，刷新状态灯、经纬度和地图
  */
 
+import './theme.js';
 import { d1, rawData } from './d1.js';
-import { connect } from './mqtt.js';
+import { initMqtt } from './mqtt.js';
 import { initMapView, updateStatus, updateGps } from './update.js';
 import { loadConfig, describeMissing } from './config.js';
 import { parseDbTime } from './time.js';
@@ -78,7 +79,7 @@ async function refresh() {
 	}
 }
 
-connect(config.mqtt, { dbTimeZone: config.dbTimeZone });
+initMqtt(config.mqtt, { dbTimeZone: config.dbTimeZone });
 refresh();
 
 const timer = setInterval(() => {

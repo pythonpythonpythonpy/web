@@ -3,65 +3,161 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="theme-color" content="#04070f">
 		<title>智能头盔管理平台</title>
+		<script>
+			// 首屏前应用上次选择的风格，避免样式闪烁
+			(function () {
+				var themes = ['scifi', 'gov', 'lite'];
+				var saved = null;
+				try { saved = localStorage.getItem('helmet-theme'); } catch (error) { }
+				document.documentElement.dataset.theme = themes.indexOf(saved) >= 0 ? saved : 'scifi';
+			})();
+		</script>
 		<link rel="stylesheet" href="./css/style.css">
 	</head>
 
 	<body>
-		<h1 class="page-title">
-			<img src="./file/title.jpg" alt="智能头盔管理平台">
-		</h1>
+		<div class="backdrop" aria-hidden="true">
+			<span class="backdrop__grid"></span>
+			<span class="backdrop__glow backdrop__glow--one"></span>
+			<span class="backdrop__glow backdrop__glow--two"></span>
+			<span class="backdrop__scan"></span>
+		</div>
 
-		<!-- 缺少配置时显示提示，内容由 js/main.js 填充 -->
-		<div id="config-hint" class="config-hint" hidden></div>
+		<div class="shell">
+			<header class="masthead">
+				<div class="masthead__top">
+					<div class="brandline">
+						<span class="brandline__mark" aria-hidden="true"></span>
+						<span class="brandline__text">SMART HELMET · OPERATIONS CENTER</span>
+					</div>
+					<div class="theme-switch" role="group" aria-label="切换界面风格">
+						<button class="theme-switch__btn" type="button" data-theme-choice="scifi" aria-pressed="true">
+							<span class="theme-switch__icon" aria-hidden="true">✦</span>科幻
+						</button>
+						<button class="theme-switch__btn" type="button" data-theme-choice="gov" aria-pressed="false">
+							<span class="theme-switch__icon" aria-hidden="true">❖</span>政务
+						</button>
+						<button class="theme-switch__btn" type="button" data-theme-choice="lite" aria-pressed="false">
+							<span class="theme-switch__icon" aria-hidden="true">◐</span>简约
+						</button>
+					</div>
+				</div>
 
-		<main class="box">
-			<section class="map">
-				<!-- 地图地址由 js/update.js 根据 config.json 拼出来，不再写死在 HTML 里 -->
-				<img id="map-image" alt="头盔当前位置地图" hidden>
-				<p id="map-hint" class="map-hint">地图加载中…</p>
-			</section>
+				<h1 class="page-title" aria-label="智能头盔管理平台">
+					<img class="page-title__img" src="./file/title.jpg" alt="">
+					<span class="page-title__text" aria-hidden="true">智能头盔管理平台</span>
+				</h1>
 
-			<div class="card-father">
-				<section class="card">
-					<h2 class="card-title">骑行状态</h2>
-					<div class="status-grid">
-						<div class="status-cell">
-							<span id="helmet-status" class="dot"></span>
-							<span id="helmet-text" class="status-value">在线</span>
+				<div class="masthead__foot">
+					<span class="live-chip"><span class="live-chip__dot" aria-hidden="true"></span>实时监控中</span>
+					<span class="masthead__note">MQTT 实时接入 · 每 10 秒刷新 · 数据自动入库</span>
+				</div>
+			</header>
+
+			<!-- 缺少配置时显示提示，内容由 js/main.js 填充 -->
+			<div id="config-hint" class="config-hint" hidden></div>
+
+			<main class="box">
+				<section class="map panel" aria-labelledby="map-title">
+					<div class="panel__head">
+						<h2 id="map-title" class="panel__title"><span class="panel__signal" aria-hidden="true"></span>实时位置</h2>
+						<span class="panel__tag">TIANDITU · WGS84</span>
+					</div>
+					<div class="map-stage">
+						<!-- 地图地址由 js/update.js 根据 config.json 拼出来，不再写死在 HTML 里 -->
+						<img id="map-image" alt="头盔当前位置地图" hidden>
+						<p id="map-hint" class="map-hint">地图加载中…</p>
+						<span class="map-scan" aria-hidden="true"></span>
+					</div>
+					<div class="map-foot">
+						<span>矢量底图 · 自动跟随最新坐标</span>
+						<span>数据每 10 秒同步一次</span>
+					</div>
+				</section>
+
+				<div class="card-father">
+					<section class="card">
+						<div class="card__head">
+							<h2 class="card-title">骑行状态</h2>
+							<span class="card__meta">STATUS</span>
 						</div>
-						<div class="status-cell">
-							<span id="ride-status" class="dot"></span>
-							<span id="ride-text" class="status-value">安全</span>
+						<div class="status-grid">
+							<div class="status-item">
+								<span class="status-item__label">头盔状态</span>
+								<div class="status-item__value">
+									<span id="helmet-status" class="dot" aria-hidden="true"></span>
+									<span id="helmet-text" class="status-value">在线</span>
+								</div>
+							</div>
+							<div class="status-item">
+								<span class="status-item__label">骑行状态</span>
+								<div class="status-item__value">
+									<span id="ride-status" class="dot" aria-hidden="true"></span>
+									<span id="ride-text" class="status-value">安全</span>
+								</div>
+							</div>
 						</div>
-						<div class="status-cell status-cell--label">头盔状态</div>
-						<div class="status-cell status-cell--label">骑行状态</div>
-					</div>
-				</section>
+					</section>
 
-				<section class="card">
-					<h2 class="card-title">当前位置</h2>
-					<div class="gps-row">
-						<span class="gps-label">经度:</span>
-						<span id="longitude-text" class="gps-value">112.5</span>
-					</div>
-					<div class="gps-row">
-						<span class="gps-label">纬度:</span>
-						<span id="latitude-text" class="gps-value">23.5</span>
-					</div>
-				</section>
+					<section class="card">
+						<div class="card__head">
+							<h2 class="card-title">当前位置</h2>
+							<span class="card__meta">GPS</span>
+						</div>
+						<div class="gps-list">
+							<div class="gps-row">
+								<span class="gps-label">经度 LONGITUDE</span>
+								<span id="longitude-text" class="gps-value">112.5</span>
+							</div>
+							<div class="gps-row">
+								<span class="gps-label">纬度 LATITUDE</span>
+								<span id="latitude-text" class="gps-value">23.5</span>
+							</div>
+						</div>
+					</section>
 
-				<section class="card">
-					<h2 class="card-title">原始数据</h2>
-					<div class="mqtt-bar">
-						<button id="mqtt-connect" type="button">连接</button>
-					</div>
-					<div class="mqtt-status" id="mqtt-status">未连接</div>
-					<!-- 所有订阅到的消息都会实时追加到这个框里 -->
-					<div class="raw-data" id="raw-data"></div>
-				</section>
-			</div>
-		</main>
+					<section class="card card--data">
+						<div class="card__head">
+							<h2 class="card-title">原始数据</h2>
+							<span class="card__meta">MQTT STREAM</span>
+						</div>
+						<!-- onsubmit 兜底：即使脚本加载失败，也不会把密码提交到地址栏 -->
+						<form id="mqtt-form" class="mqtt-form" novalidate onsubmit="return false">
+							<div class="mqtt-auth">
+								<div class="mqtt-field">
+									<label class="mqtt-field__label" for="mqtt-username">账号</label>
+									<input id="mqtt-username" name="username" type="text" autocomplete="username"
+										placeholder="MQTT 用户名" spellcheck="false">
+								</div>
+								<div class="mqtt-field">
+									<label class="mqtt-field__label" for="mqtt-password">密码</label>
+									<div class="mqtt-field__control">
+										<input id="mqtt-password" name="password" type="password"
+											autocomplete="current-password" placeholder="MQTT 密码">
+										<button class="mqtt-password-toggle" id="mqtt-password-toggle" type="button"
+											aria-label="显示密码" aria-pressed="false">显示</button>
+									</div>
+								</div>
+							</div>
+							<div class="mqtt-bar">
+								<button id="mqtt-connect" type="submit">连接</button>
+								<div class="mqtt-status" id="mqtt-status" role="status">未连接</div>
+							</div>
+						</form>
+						<!-- 所有订阅到的消息都会实时追加到这个框里 -->
+						<div class="raw-data" id="raw-data" role="region" aria-label="MQTT 原始消息"></div>
+					</section>
+				</div>
+			</main>
+
+			<footer class="page-foot">
+				<span>智能头盔管理平台</span>
+				<span class="page-foot__sep" aria-hidden="true"></span>
+				<span>MQTT · Cloudflare D1 · 天地图</span>
+			</footer>
+		</div>
 
 		<!-- MQTT.js：浏览器端通过 WebSocket 连接 MQTT 服务器 -->
 		<script src="https://registry.npmmirror.com/mqtt/5.10.1/files/dist/mqtt.min.js"></script>

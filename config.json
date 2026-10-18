@@ -2,9 +2,7 @@
   "mqtt": {
     "url": "wss://nb8cea59.ala.cn-shenzhen.emqxsl.cn:8084/mqtt",
     "topic": "topic/#",
-    "fallbackTopic": "+/#",
-    "username": "web",
-    "password": "123"
+    "fallbackTopic": "+/#"
   },
   "d1": {
     "base": "https://d1.api.shenxv.dpdns.org",

@@ -3,8 +3,6 @@
     "url": "wss://nb8cea59.ala.cn-shenzhen.emqxsl.cn:8084/mqtt",
     "topic": "topic/#",
     "fallbackTopic": "+/#",
-    "username": "web",
-    "password": "在这里填写 MQTT 密码",
     "maxLines": 500,
     "maxWritesPerSecond": 5
   },

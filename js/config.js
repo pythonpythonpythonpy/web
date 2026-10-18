@@ -16,8 +16,6 @@ export const DEFAULT_CONFIG = {
 		url: '',
 		topic: 'topic/#',
 		fallbackTopic: '+/#',
-		username: '',
-		password: '',
 		connectTimeout: 10000,
 		reconnectPeriod: 3000,
 		maxLines: 500,
@@ -73,7 +71,6 @@ export function describeMissing(config) {
 	const missing = [];
 	if (!config.d1.token) missing.push('D1 令牌（d1.token）');
 	if (!config.mqtt.url) missing.push('MQTT 地址（mqtt.url）');
-	if (!config.mqtt.username) missing.push('MQTT 账号（mqtt.username）');
 	if (!config.map.tiandituToken) missing.push('天地图密钥（map.tiandituToken）');
 	return missing;
 }
