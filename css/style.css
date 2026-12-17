@@ -52,14 +52,14 @@ body {
     align-items: center;
 }
 
-/* ---- 原始数据卡片：MQTT 连接栏、状态、数据框 ---- */
-.mqtt-bar {
+/* ---- 原始数据卡片：刷新栏、状态、数据框 ---- */
+.data-bar {
     display: flex;
     gap: 8px;
     margin-top: 14px;
 }
 
-.mqtt-bar button {
+.data-bar button {
     padding: 6px 16px;
     border: none;
     border-radius: 8px;
@@ -70,26 +70,22 @@ body {
     cursor: pointer;
 }
 
-.mqtt-bar button:hover {
+.data-bar button:hover {
     background-color: rgb(228, 228, 255);
 }
 
-.mqtt-bar button:disabled {
+.data-bar button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
-.mqtt-status {
+.data-status {
     margin-top: 10px;
     font-size: 13px;
     color: rgba(255, 255, 255, 0.8);
 }
 
-.mqtt-status.connected {
-    color: rgb(150, 255, 190);
-}
-
-.mqtt-status.error {
+.data-status.error {
     color: rgb(255, 180, 180);
 }
 

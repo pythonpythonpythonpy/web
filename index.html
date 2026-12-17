@@ -52,17 +52,15 @@
 				</div>
 				<div class="card">
 					<h1 class="card-title">原始数据</h1>
-					<div class="mqtt-bar">
-						<button id="mqtt-connect" type="button">连接</button>
+					<div class="data-bar">
+						<button id="data-refresh" type="button">刷新</button>
 					</div>
-					<div class="mqtt-status" id="mqtt-status">未连接</div>
+					<div class="data-status" id="data-status">加载中…</div>
 					<div class="raw-data" id="raw-data"></div>
 				</div>
 			</div>
 		</div>
 
-		<script src="https://registry.npmmirror.com/mqtt/5.10.1/files/dist/mqtt.min.js"></script>
-		<script type="module" src="./js/mqtt.js"></script>
 		<script type="module" src="./js/main.js"></script>
 	</body>
 </html>
