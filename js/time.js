@@ -1,5 +1,5 @@
 /**
- * js/time.js —— 数据库时间解析（main.js 与 mqtt.js 共用）
+ * js/time.js —— 数据库时间解析（main.js 使用）
  */
 
 /**

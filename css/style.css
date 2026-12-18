@@ -876,143 +876,21 @@ body {
     text-overflow: ellipsis;
 }
 
-/* ---- MQTT / 原始数据 ---- */
+/* ---- 原始数据 ---- */
 
-.mqtt-form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 12px;
-}
-
-.mqtt-auth {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.mqtt-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-}
-
-.mqtt-field__label {
-    color: var(--muted);
-    font-size: 11px;
-    letter-spacing: 0.14em;
-}
-
-.mqtt-field input {
-    width: 100%;
-    min-width: 0;
-    padding: 10px 12px;
-    border: 1px solid var(--inset-border);
-    border-radius: var(--radius-sm);
-    background: var(--inset-bg);
-    color: var(--text);
-    font-family: var(--font-body);
-    font-size: 13px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.mqtt-field input::placeholder {
-    color: var(--muted);
-    opacity: 0.75;
-}
-
-.mqtt-field input:focus {
-    border-color: var(--accent);
-    outline: none;
-    box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
-.mqtt-field input:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.mqtt-field__control {
-    position: relative;
-    display: flex;
-    align-items: center;
-    min-width: 0;
-}
-
-.mqtt-field__control input {
-    padding-right: 54px;
-}
-
-.mqtt-password-toggle {
-    position: absolute;
-    top: 50%;
-    right: 5px;
-    padding: 4px 7px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--accent);
-    font-family: var(--font-body);
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transform: translateY(-50%);
-}
-
-.mqtt-password-toggle:hover {
-    background: var(--accent-soft);
-}
-
-.mqtt-password-toggle:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-.mqtt-bar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.mqtt-bar button {
-    padding: 9px 22px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: var(--button-bg);
-    color: var(--button-text);
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    cursor: pointer;
-    transition: background 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-}
-
-.mqtt-bar button:hover {
-    background: var(--button-hover-bg);
-    box-shadow: 0 6px 18px var(--accent-soft);
-}
-
-.mqtt-bar button:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-    box-shadow: none;
-}
-
-.mqtt-status {
+.data-status {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
+    margin-bottom: 10px;
     color: var(--muted);
     font-size: 12px;
     letter-spacing: 0.04em;
     overflow-wrap: anywhere;
 }
 
-.mqtt-status::before {
+.data-status::before {
     content: "";
     flex: none;
     width: 7px;
@@ -1021,20 +899,20 @@ body {
     background: var(--status-unknown);
 }
 
-.mqtt-status.connected {
+.data-status.is-ok {
     color: var(--status-ok);
 }
 
-.mqtt-status.connected::before {
+.data-status.is-ok::before {
     background: var(--status-ok);
     box-shadow: 0 0 8px var(--status-ok);
 }
 
-.mqtt-status.error {
+.data-status.is-error {
     color: var(--status-danger);
 }
 
-.mqtt-status.error::before {
+.data-status.is-error::before {
     background: var(--status-danger);
     box-shadow: 0 0 8px var(--status-danger);
 }
@@ -1076,8 +954,8 @@ body {
 }
 
 .raw-data:empty::before {
-    /* 暂无消息…（用转义写法，避免样式表缺少 charset 时中文变成乱码） */
-    content: "\6682\65e0\6d88\606f\2026";
+    /* 暂无数据…（用转义写法，避免样式表缺少 charset 时中文变成乱码） */
+    content: "\6682\65e0\6570\636e\2026";
     color: var(--code-muted);
 }
 
@@ -1320,34 +1198,6 @@ body {
     display: none;
 }
 
-:root[data-theme="gov"] .mqtt-field input {
-    border-color: #cccccc;
-    border-radius: 0;
-    background: #ffffff;
-}
-
-:root[data-theme="gov"] .mqtt-field input:focus {
-    border-color: #b40001;
-    box-shadow: none;
-}
-
-:root[data-theme="gov"] .mqtt-password-toggle {
-    border-radius: 0;
-    color: #005c81;
-}
-
-:root[data-theme="gov"] .mqtt-bar button {
-    border-radius: 0;
-    background: #b40001;
-    color: #ffffff;
-    font-weight: 400;
-}
-
-:root[data-theme="gov"] .mqtt-bar button:hover {
-    background: #9d0001;
-    box-shadow: none;
-}
-
 :root[data-theme="gov"] .raw-data {
     border-radius: 0;
     box-shadow: none;
@@ -1520,8 +1370,7 @@ body {
 
 @media (max-width: 480px) {
     .status-grid,
-    .gps-list,
-    .mqtt-auth {
+    .gps-list {
         grid-template-columns: 1fr;
     }
 

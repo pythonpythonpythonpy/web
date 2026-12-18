@@ -1,11 +1,4 @@
 {
-  "mqtt": {
-    "url": "wss://nb8cea59.ala.cn-shenzhen.emqxsl.cn:8084/mqtt",
-    "topic": "topic/#",
-    "fallbackTopic": "+/#",
-    "maxLines": 500,
-    "maxWritesPerSecond": 5
-  },
   "d1": {
     "base": "https://d1.api.shenxv.dpdns.org",
     "token": "在这里填写 D1 的 API_TOKEN"
@@ -18,6 +11,7 @@
     "height": 590,
     "layers": "vec_c,cva_c"
   },
+  "logLines": 100,
   "pollIntervalMs": 10000,
   "staleAfterMs": 1800000,
   "dbTimeZone": "utc"

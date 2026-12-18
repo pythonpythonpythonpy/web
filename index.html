@@ -52,7 +52,7 @@
 
 				<div class="masthead__foot">
 					<span class="live-chip"><span class="live-chip__dot" aria-hidden="true"></span>实时监控中</span>
-					<span class="masthead__note">MQTT 实时接入 · 每 10 秒刷新 · 数据自动入库</span>
+					<span class="masthead__note">D1 数据库实时接入 · 每 10 秒刷新</span>
 				</div>
 			</header>
 
@@ -121,33 +121,12 @@
 					<section class="card card--data">
 						<div class="card__head">
 							<h2 class="card-title">原始数据</h2>
-							<span class="card__meta">MQTT STREAM</span>
+							<span class="card__meta">D1 STREAM</span>
 						</div>
-						<!-- onsubmit 兜底：即使脚本加载失败，也不会把密码提交到地址栏 -->
-						<form id="mqtt-form" class="mqtt-form" novalidate onsubmit="return false">
-							<div class="mqtt-auth">
-								<div class="mqtt-field">
-									<label class="mqtt-field__label" for="mqtt-username">账号</label>
-									<input id="mqtt-username" name="username" type="text" autocomplete="username"
-										placeholder="MQTT 用户名" spellcheck="false">
-								</div>
-								<div class="mqtt-field">
-									<label class="mqtt-field__label" for="mqtt-password">密码</label>
-									<div class="mqtt-field__control">
-										<input id="mqtt-password" name="password" type="password"
-											autocomplete="current-password" placeholder="MQTT 密码">
-										<button class="mqtt-password-toggle" id="mqtt-password-toggle" type="button"
-											aria-label="显示密码" aria-pressed="false">显示</button>
-									</div>
-								</div>
-							</div>
-							<div class="mqtt-bar">
-								<button id="mqtt-connect" type="submit">连接</button>
-								<div class="mqtt-status" id="mqtt-status" role="status">未连接</div>
-							</div>
-						</form>
-						<!-- 所有订阅到的消息都会实时追加到这个框里 -->
-						<div class="raw-data" id="raw-data" role="region" aria-label="MQTT 原始消息"></div>
+						<!-- D1 读取状态，由 js/main.js 更新 -->
+						<div class="data-status" id="data-status" role="status">正在读取…</div>
+						<!-- 数据库里的新记录会实时追加到这个框里 -->
+						<div class="raw-data" id="raw-data" role="region" aria-label="D1 最新记录"></div>
 					</section>
 				</div>
 			</main>
@@ -155,12 +134,10 @@
 			<footer class="page-foot">
 				<span>智能头盔管理平台</span>
 				<span class="page-foot__sep" aria-hidden="true"></span>
-				<span>MQTT · Cloudflare D1 · 天地图</span>
+				<span>Cloudflare D1 · 天地图</span>
 			</footer>
 		</div>
 
-		<!-- MQTT.js：浏览器端通过 WebSocket 连接 MQTT 服务器 -->
-		<script src="https://registry.npmmirror.com/mqtt/5.10.1/files/dist/mqtt.min.js"></script>
 		<!-- main.js 是 ES Module，其余模块由它 import，所以只需这一个入口 -->
 		<script type="module" src="./js/main.js"></script>
 	</body>

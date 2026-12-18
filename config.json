@@ -1,9 +1,4 @@
 {
-  "mqtt": {
-    "url": "wss://nb8cea59.ala.cn-shenzhen.emqxsl.cn:8084/mqtt",
-    "topic": "topic/#",
-    "fallbackTopic": "+/#"
-  },
   "d1": {
     "base": "https://d1.api.shenxv.dpdns.org",
     "token": "uH5$nS2)jM5?qW2_uD4@lM8[zP6:jJ5_oH7[kO5[hY8}jT1]aA9:uI9&eG0,mA8|"

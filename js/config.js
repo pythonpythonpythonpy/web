@@ -1,7 +1,7 @@
 /**
  * js/config.js —— 运行时配置
  *
- * 敏感信息（MQTT 账号密码、D1 令牌、天地图密钥）不再写死在源码里，
+ * 敏感信息（D1 令牌、天地图密钥）不再写死在源码里，
  * 而是放在项目根目录的 config.json 中，该文件已被 .gitignore 忽略。
  *
  * 没有 config.json 时页面照样能打开，只是会在顶部提示「尚未配置」。
@@ -12,15 +12,6 @@ const CONFIG_URL = './config.json';
 
 /** 非敏感默认值（网址、参数这类） */
 export const DEFAULT_CONFIG = {
-	mqtt: {
-		url: '',
-		topic: 'topic/#',
-		fallbackTopic: '+/#',
-		connectTimeout: 10000,
-		reconnectPeriod: 3000,
-		maxLines: 500,
-		maxWritesPerSecond: 5,
-	},
 	d1: {
 		base: 'https://d1.api.shenxv.dpdns.org',
 		token: '',
@@ -33,6 +24,8 @@ export const DEFAULT_CONFIG = {
 		height: 590,
 		layers: 'vec_c,cva_c',
 	},
+	// 「原始数据」框最多保留多少条记录，同时也是每次轮询的拉取窗口
+	logLines: 100,
 	pollIntervalMs: 10000,
 	// 超过这么久没有新数据，就认为设备已离线
 	staleAfterMs: 30 * 60 * 1000,
@@ -70,7 +63,6 @@ export function loadConfig() {
 export function describeMissing(config) {
 	const missing = [];
 	if (!config.d1.token) missing.push('D1 令牌（d1.token）');
-	if (!config.mqtt.url) missing.push('MQTT 地址（mqtt.url）');
 	if (!config.map.tiandituToken) missing.push('天地图密钥（map.tiandituToken）');
 	return missing;
 }
